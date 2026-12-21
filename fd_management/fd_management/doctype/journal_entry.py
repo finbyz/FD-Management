@@ -16,8 +16,8 @@ def on_cancel(self, method):
     if frappe.db.exists("Fixed Deposit", {"reference_jv": self.name}):
         fd_doc = frappe.get_doc('Fixed Deposit',{'reference_jv': self.name})
         if fd_doc.previous_fd:
-            frappe.db.set_value('Fixed Deposit', fd_doc.previous_fd, 'renewal', 0)
-            frappe.db.set_value('Fixed Deposit', fd_doc.previous_fd, 'status', 'Padding')
+            frappe.db.set_value('Fixed Deposit', fd_doc.previous_fd, 'renewed', 0)
+            frappe.db.set_value('Fixed Deposit', fd_doc.previous_fd, 'status', 'Running')
             frappe.db.commit()
         try:
             fd_doc.cancel()

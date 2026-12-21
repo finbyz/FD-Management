@@ -2,10 +2,20 @@ from . import __version__ as app_version
 
 app_name = "fd_management"
 app_title = "Fd Management"
-app_publisher = "finbyx"
-app_description = "fd management"
+app_publisher = "FinByz Tech Pvt Ltd"
+app_description = "Record bank fixed deposits in ERPNext and post the journal entries for placement, maturity and renewal."
 app_email = "info@finbyz.tech"
 app_license = "GNU General Public License v3 (GPLv3)"
+required_apps = ["erpnext"]
+
+add_to_apps_screen = [
+	{
+		"name": "fd_management",
+		"logo": "/assets/fd_management/images/fd_management-logo.svg",
+		"title": "Fd Management",
+		"route": "/app/fixed-deposit",
+	}
+]
 
 # Includes in <head>
 # ------------------

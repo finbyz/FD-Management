@@ -1,0 +1,19 @@
+[project]
+name = "fd_management"
+authors = [
+    { name = "FinByz Tech Pvt Ltd", email = "info@finbyz.tech" }
+]
+description = "Record bank fixed deposits in ERPNext and post the journal entries for placement, maturity and renewal."
+requires-python = ">=3.14"
+readme = "README.md"
+license = { text = "GPL-3.0-only" }
+dynamic = ["version"]
+dependencies = []
+
+[build-system]
+requires = ["flit_core >=3.4,<4"]
+build-backend = "flit_core.buildapi"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=16.0.0,<17.0.0"
+erpnext = ">=16.0.0,<17.0.0"
