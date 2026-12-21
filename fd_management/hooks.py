@@ -206,3 +206,14 @@ doc_events = {
 # auth_hooks = [
 #	"fd_management.auth.validate"
 # ]
+
+
+# Apps screen tile (added Dec 2026, FinByz logo set)
+add_to_apps_screen = [
+	{
+		"name": "fd_management",
+		"logo": "/assets/fd_management/images/fd_management-logo.svg",
+		"title": "FD Management",
+		"route": "/app",
+	}
+]
