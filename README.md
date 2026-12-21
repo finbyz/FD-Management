@@ -1,55 +1,72 @@
-## Table of Contents
-  - [Introduction](#introduction)
-  - [How to use app](#how-to-use-app)
+# FD Management for ERPNext
 
-## Introduction:
+Record bank fixed deposits in ERPNext and post the journal entries for placement, maturity and renewal automatically.
 
-A fixed deposit (FD) is a financial instrument provided by banks or non-bank financial institutions which provides investors a higher rate of interest than a regular savings account, until the given maturity date. It may or may not require the creation of a separate account.
+FD Management is a small open-source Frappe app for companies that keep surplus cash in bank fixed deposits and run their books in ERPNext. Without it, the accountant has to remember three separate journal entries for every deposit: when the money leaves the bank account, when the deposit matures, and each time it is renewed. The app adds one document, **Fixed Deposit**. You record the deposit once and the app posts the right Journal Entry at each stage, with a link back to it on the deposit.
 
+- Full guide: [FD Management for ERPNext](https://finbyz.tech/erpnext/apps/fd-management-erpnext)
+- Frappe Cloud Marketplace: [fd_management](https://cloud.frappe.io/marketplace/apps/fd_management)
+- Video walk-through: [How to manage fixed deposits in ERPNext](https://youtu.be/hZTaBWUbmf0)
 
-[![PNG - 7  How to Use Custom Feature of Managing Fixed-Deposit in ERPNext](https://user-images.githubusercontent.com/18363620/237381063-2eba167f-57f6-4ffb-96fd-e8f2e637d454.png)](https://youtu.be/hZTaBWUbmf0)
+[![How to manage fixed deposits in ERPNext](https://user-images.githubusercontent.com/18363620/237381063-2eba167f-57f6-4ffb-96fd-e8f2e637d454.png)](https://youtu.be/hZTaBWUbmf0)
 
+## What the app adds
 
-## How to use App:
+- **Fixed Deposit doctype** (submittable, named `FD.#####`) with FD Number, Company, Posting Date, Bank Account, FD Account, Interest Account, FD Start Date, Maturity Date, FD Amount and Maturity Amount.
+- **Journal Entry on submit.** Debit the FD Account and credit the Bank Account for the FD amount. The entry number is saved in Reference JV.
+- **Journal Entry on maturity.** Debit the Bank Account for the matured amount, credit the FD Account for the principal and credit the Interest Account for the interest. The status changes to Matured and the entry is saved in Matured JV.
+- **Renewal.** The app creates and submits a new Fixed Deposit linked to the old one through Previous FD, with the same FD number and accounts. Its Journal Entry debits the FD Account for the renewal amount, credits the FD Account for the old principal and credits the Interest Account for the renewal interest. The old deposit moves to Renewed.
+- **Checks.** The maturity amount cannot be lower than the FD amount, the maturity date must be after the start date, a renewal must end after the current maturity date, and a deposit cannot be marked matured and renewed at the same time.
+- **Account filters.** Bank, FD and Interest Account only offer ledger (non-group) accounts of the selected company.
+- **List view status** in colour: Running, Matured and Renewed.
+- **Cancelling.** Cancelling the maturity Journal Entry puts the deposit back to Running. Cancelling the deposit's first Journal Entry cancels the Fixed Deposit with it.
 
-1.	To add a fixed deposit, go to the Fixed Deposit list and click on "Add Fixed Deposit."<br/>
-2.	Enter the details such as FD Number, Posting Date, Bank Account, FD Account, Interest Account, FD Start Date, FD Amount, Maturity Date, and Maturity Amount.<br/>
-3.	Click on "Save and Submit." <br/>
-4.	After submission, the system will create a journal entry with the Bank Account credited and the Fixed Deposit account debited.<br/>
+## Supported versions
 
+| ERPNext / Frappe | Branch |
+| --- | --- |
+| Version 15 | `version-15` |
+| Version 14 | `version-14` |
 
-![New FD - 16-to-26](https://user-images.githubusercontent.com/18363620/237381812-d2f70b5b-2c9b-4388-ac10-7c52fac2651d.gif)
+A version 16 release is not available yet. The `main` branch holds the original 2023 code; install from a version branch.
 
+## Installation
 
-**`When the Fixed Deposit matures`**:
- 
-1.  Go to the Fixed Deposit list, select the Fixed Deposit, and check the "Matured" checkbox.<br/>
-2.  Enter the Matured Amount and click on "Update."<br/>
-3.  After updating the system will create a journal entry with the Bank Account debited, Fixed Deposit Account credited, and Interest Account credited.<br/>
+```bash
+cd ~/frappe-bench
+bench get-app https://github.com/finbyz/FD-Management --branch version-15
+bench --site your-site.local install-app fd_management
+```
 
+Use `--branch version-14` on a version 14 bench. On Frappe Cloud, add the app from the Marketplace listing.
 
-![Matured - 45-to-52](https://user-images.githubusercontent.com/18363620/237382074-e801e593-7f64-4002-96f3-df2ea156118a.gif)
+## Set-up and first use
 
+1. In the Chart of Accounts, create or pick an asset ledger for fixed deposits (for example "Fixed Deposits") and an income ledger for FD interest.
+2. Go to the Fixed Deposit list and click **Add Fixed Deposit**. Fill in the FD number, company, the three accounts, start date, maturity date, FD amount and maturity amount. Save and submit. The placement Journal Entry is created and linked.
 
-**`When The Fixed Deposit Renewed`**:
+![Creating a new fixed deposit](https://user-images.githubusercontent.com/18363620/237381812-d2f70b5b-2c9b-4388-ac10-7c52fac2651d.gif)
 
-1.  Go to the Fixed Deposit List, select the Fixed Deposit, and check the "Renewed" checkbox.<br/>
-2.  Enter the Renewed Amount, Next Maturity Date, and Maturity Amount. Click on "Update."<br/>
-3.  After updating the system will create a journal entry with the Fixed Deposit Account debited with the new Renewal Amount and credited with the Principal Amount. The difference between the two will be credited to the FD Interest Account and System will create new Fixed deposit with reference of previous FD.<br/>
+**When the deposit matures:** open the submitted deposit and tick **Matured**. The Matured Amount is filled from the Maturity Amount and the interest is worked out as the difference. Change the amount if the bank paid something else, then click **Update**.
 
+![Marking a fixed deposit as matured](https://user-images.githubusercontent.com/18363620/237382074-e801e593-7f64-4002-96f3-df2ea156118a.gif)
 
-![Renewed - 68-to-78](https://user-images.githubusercontent.com/18363620/237382730-f7f2c2f5-6592-4204-bb14-647a969079aa.gif)
+**When the deposit is renewed:** tick **Renewed**, check the Renewal Amount, enter the New Maturity Date and New Maturity Amount, and click **Update**. The new deposit and its Journal Entry are created for you.
 
+![Renewing a fixed deposit](https://user-images.githubusercontent.com/18363620/237382730-f7f2c2f5-6592-4204-bb14-647a969079aa.gif)
 
-## Documentation
+## What it does not do
 
-Complete documentation for FD Management [here](https://finbyz.tech/fd-management-erpnext)
+The app keeps the accounting right at placement, maturity and renewal. It does not accrue interest during the term (post year-end accruals as a normal Journal Entry), it does not handle TDS on interest, it has no reports or maturity reminders of its own, and it does not connect to your bank. ERPNext's standard notifications on the Maturity Date field can be used for reminders.
 
-## License
+## Licence
 
-GNU GPL V3. (See [license.txt](https://github.com/finbyz/FD-Management/blob/main/license.txt) for more information).
+GNU General Public License v3. See [license.txt](license.txt).
 
-The FD Management code is licensed as GNU General Public License (v3) and the copyright is owned by FinByz Tech Pvt Ltd.
- 
- 
+## Documentation and support
 
+Built and maintained by [FinByz Tech](https://finbyz.tech/erpnext), an ERPNext partner founded in 2016.
+
+- Guide with screenshots: [FD Management for ERPNext](https://finbyz.tech/erpnext/apps/fd-management-erpnext)
+- More open-source apps: [ERPNext apps by FinByz](https://finbyz.tech/erpnext/apps)
+- Help with set-up or changes: [contact us](https://finbyz.tech/contact)
