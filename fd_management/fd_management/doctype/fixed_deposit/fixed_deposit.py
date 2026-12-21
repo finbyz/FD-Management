@@ -112,6 +112,7 @@ class FixedDeposit(Document):
 			fd.bank_account = self.bank_account
 			fd.fd_account = self.fd_account
 			fd.interest_account = self.interest_account
+			fd.posting_date = utils.today()
 			fd.fd_start_date = utils.today()
 			fd.fd_amount = self.renewal_amount
 			fd.maturity_amount = self.new_maturity_amount
